@@ -22,6 +22,11 @@ import GRDB
 /// Every table FK-references `server(id)` with `ON DELETE CASCADE`, so removing a
 /// connection tears down its whole document cache too.
 enum V4_CreateDocumentCache {
+  /// All document-cache tables. Listed `query_order`-before-`document` so a
+  /// blanket clear deletes children before parents (the cascade makes order
+  /// immaterial for correctness, but explicit is cheaper than relying on it).
+  static let tables = ["query_order", "query_meta", "document"]
+
   static func run(_ db: GRDB.Database) throws {
     try db.create(table: "document", options: [.strict]) { t in
       t.column("server_id", .blob)
